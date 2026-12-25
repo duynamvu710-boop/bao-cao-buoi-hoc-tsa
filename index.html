@@ -165,8 +165,9 @@ async function goi(viec, q) {
 }
 
 // ---- dữ liệu tiện dụng ----
-const mon = () => dl.filter(Boolean).flatMap(l => l.mon.map(m => ({ l, m, khoa: l.lop + ' ' + m.mon }))).filter(o => !S.gv || o.m.gv === S.gv);
-const buoi = () => mon().flatMap(o => (o.m.buoi || []).map(b => ({ ...o, b })));
+const gvCua = m => m.dsGv || [m.gv];   // môn có hai người dạy thì mỗi buổi ghi riêng b.gv
+const mon = () => dl.filter(Boolean).flatMap(l => l.mon.map(m => ({ l, m, khoa: l.lop + ' ' + m.mon }))).filter(o => !S.gv || gvCua(o.m).includes(S.gv));
+const buoi = () => mon().flatMap(o => (o.m.buoi || []).filter(b => !S.gv || !b.gv || b.gv === S.gv).map(b => ({ ...o, b })));
 const coSo = b => b.dd === 'co' || b.vo === 'co' || b.bt === 'co';
 
 function batDau() {
@@ -206,7 +207,7 @@ function tai(moi) {
 
 // ---- vẽ ----
 function ve() {
-  const gv = [...new Set(dl.filter(Boolean).flatMap(l => l.mon.map(m => m.gv)))].sort();
+  const gv = [...new Set(dl.filter(Boolean).flatMap(l => l.mon.flatMap(gvCua)))].sort();
   if (S.gv && gv.length && dl.every(Boolean) && !gv.includes(S.gv)) S.gv = '';
   if (S.gv && !gv.includes(S.gv)) gv.push(S.gv);
   $('sGv').hidden = gv.length < 2 && !S.gv; $('sGv').innerHTML = '<option value="">Tất cả giáo viên</option>' + gv.map(g => `<option${g === S.gv ? ' selected' : ''}>${esc(g)}</option>`).join('');
@@ -256,7 +257,7 @@ function veNgay(ng, xs) {
     return `<tr><td><button data-toi="${xs.indexOf(x)}">${esc(x.l.lop.replace('(', ' Lớp ').replace(')', ''))}</button></td>${b.dd === 'co' ? `<td class="so"><b class="${p < 80 ? 'thap' : ''}">${p}%</b><td class="so"><b>${b.vang.length}</b>${b.trong.length ? `<div class="cn">${b.trong.length} chưa nhập</div>` : ''}` : `<td class="so cn" colspan="2">${b.dd === 'nghi' ? 'Lớp nghỉ' : b.ngay === ch.homNay ? 'Học hôm nay' : 'Chưa nhập'}`}<td class="so">${o1(b.vo, b.thieuVo.length, b.mauVo)}<td class="so">${o1(b.bt, b.thieuBt.length, b.mauBt)}</tr>`; }).join('')}</tbody></table></div>` : ''; }).join('');
   $('the').innerHTML = xs.map((x, ix) => { const b = x.b, id = x.khoa + b.stt;
     const co = LOAI.filter(([k]) => b[k].length || k === 'vang' && b.dd === 'co'); if (!mo[id] || !co.some(c => c[0] === mo[id])) mo[id] = (co[0] || [])[0];
-    const nt = dauThe(x.m.mon, esc(x.l.ten) + ' ' + M(x.m.mon), `Buổi ${b.stt} trong tháng, ${esc(x.m.gv)}`);
+    const nt = dauThe(x.m.mon, esc(x.l.ten) + ' ' + M(x.m.mon), `Buổi ${b.stt} trong tháng, ${esc(b.gv || x.m.gv)}`);
     const gn = [['dd', b.dd, `Vắng ${b.vang.length}${tachVang(x) ? ` (${tachVang(x)})` : ''}, muộn ${b.muon.length}`], ['vo', b.vo, `Thiếu vở ${b.thieuVo.length}${loaiTru(b, b.mauVo)}`], ['bt', b.bt, `Thiếu BTVN ${b.thieuBt.length}${loaiTru(b, b.mauBt)}`]].filter(g => g[1] === 'co');
     if (!coSo(b)) return `<article class="the" id="the${ix}">${nt}<p class="trong">${b.dd === 'nghi' ? 'Lớp nghỉ buổi này.' : b.ngay === ch.homNay ? 'Buổi học hôm nay, sổ chưa có số liệu.' : 'Trợ giảng chưa nhập sổ buổi này.'}</p></article>`;
     return `<article class="the" id="the${ix}">${nt}<div class="vg">${vong('Đi học', b.dd, b.siSo - b.vang.length, b.siSo, 'dd')}${vong('Vở ghi', b.vo, b.mauVo - b.thieuVo.length, b.mauVo, 'vo')}${vong('BTVN', b.bt, b.mauBt - b.thieuBt.length, b.mauBt, 'bt')}</div>
