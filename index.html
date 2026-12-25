@@ -99,6 +99,7 @@ main{padding-block:26px 60px}@media(max-width:600px){main{padding-top:16px}.tua{
 .vg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.vg svg{width:100%;max-width:104px;display:block;margin:0 auto 6px}.vg text{fill:var(--ink);font-weight:800;text-anchor:middle}.vg text.x{font-weight:600;fill:var(--mut)}.vg b{font-size:22px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}.vg small{font-size:14px;font-weight:500;color:var(--mut)}.vg span{display:block;font-size:14px;font-weight:600}
 .gn{margin:0;padding:12px 14px;list-style:none;border-radius:14px;background:var(--soft);font-size:14px;display:grid;gap:5px}.gn li{display:flex;gap:9px}.gn i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}
 .the h3,.tl h3{font-size:19px;line-height:1.35;font-weight:700}.mon{display:inline-block;border:2px solid var(--ink);border-radius:7px;padding:0 9px;font-size:15px;line-height:24px;font-weight:700;white-space:nowrap;vertical-align:2px;margin-left:4px}.tl .mon{margin-left:0}.mon.t{background:var(--ink);color:var(--bg)}.pg{color:var(--mut);font-size:14px}
+.db{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}.db h4{margin:0;font-size:16px;font-weight:700}.db h4 b{color:var(--hit);font-size:20px}.db ul{margin:0;padding:0;list-style:none}.db li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.db li>b{color:var(--hit);font-variant-numeric:tabular-nums}.db li p{grid-column:1/3;color:var(--mut);font-size:14px}.db summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;border-top:1px solid var(--line)}.db details[open] summary{color:var(--mut)}
 .tn{display:flex;flex-wrap:wrap;gap:6px}
 .tn button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:none;padding:4px 12px;font-size:14px;font-weight:600}
 .tn button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -128,7 +129,7 @@ td{padding:8px 10px;border-bottom:1px solid var(--line)}.so{text-align:center}
   <section id="v-ngay"><div class="tua"><h2 id="tNgay"></h2><button class="nut" id="bNgay">Soạn tin<span class="dai1"> cả ngày</span></button></div><div class="tl" id="tl"></div><div class="luoi" id="the"></div></section>
   <section id="v-lop" hidden><div class="tua"><h2 id="tLop"></h2><select class="chon" id="sLop" aria-label="Lớp và môn"></select></div><div id="oLop"></div></section>
   <section id="v-chuy" hidden><div class="tua"><h2 id="tChuy"></h2><select class="chon" id="sChuy" aria-label="Lý do cần chú ý">
-    <option value="vang">Vắng từ 2 buổi</option><option value="vo">Thiếu vở ghi từ 2 buổi</option><option value="bt">Thiếu BTVN từ 2 buổi</option><option value="ca">Cả ba lỗi, mỗi lỗi từ 2 buổi</option></select></div><div id="oChuy"></div></section>
+    <option value="vang">Nghỉ nhiều (vắng từ 2 buổi)</option><option value="vo">Thiếu vở ghi từ 2 buổi</option><option value="bt">Thiếu BTVN từ 2 buổi</option><option value="ca">Cả ba lỗi, mỗi lỗi từ 2 buổi</option></select></div><div id="oChuy"></div></section>
   <section id="v-so" hidden><div class="tua"><h2>Chỗ trợ giảng cần bổ sung trong sổ</h2></div><div class="luoi cy" id="oSo"></div></section>
 </main>
 </div>
@@ -236,6 +237,17 @@ function dsTen(x, k) {
   if (k === 'thu') return `<p class="pg">Có thể là học sinh mới, học thử hoặc chuyển lớp. Không tính vào các số ở trên.</p><ul class="ds">${b.thu.map(t => `<li><div>${esc(t)}</div></li>`).join('')}</ul>`;
   return b[k].length ? `<ul class="ds">${b[k].map(i => { const s = hs[i].dd[b.stt - 1]; return `<li><span>${esc(hs[i].ma)}</span><div>${esc(hs[i].ten)}${k === 'vang' && s === 'p' ? ' <em class="ph">có phép</em>' : k === 'vang' && s !== 'v' ? ' <em class="tr0">chưa nhập</em>' : ''}</div></li>`; }).join('')}</ul>` : '<p class="pg">Không có em nào.</p>';
 }
+// Ghi chú có sẵn trong sổ. Lý do học phí thì máy chủ chỉ gửi cho Quản trị và Quản lý.
+const ghiCua = h => h.ghi ? `Sổ ghi: ${esc(h.ghi.replace(/[.\s]+$/, ''))}.` : '';
+const nghiChu = ([, v, k, lien, phep, trong]) => [lien > 1 ? (lien === k ? 'nghỉ cả ' + k + ' buổi' : 'nghỉ ' + lien + ' buổi liền') : '', phep ? phep + ' buổi có phép' : '', trong ? trong + ' ô chưa nhập' : ''].filter(Boolean).join(', ');
+const hoa = t => t ? t[0].toUpperCase() + t.slice(1) + '.' : '';
+function dacBiet(x) {
+  const b = x.b, hs = x.m.hs, n = b.nhieu || [], tam = b.tam || [];
+  const li = z => { const p = [hoa(nghiChu(z)), ghiCua(hs[z[0]])].filter(Boolean).join(' '); return `<li><span>${esc(hs[z[0]].ten)}</span><b>${z[1]}/${z[2]} buổi</b>${p ? `<p>${p}</p>` : ''}</li>`; };
+  const it = n.length > 6 ? 5 : n.length;
+  return (b.dd === 'co' ? `<div class="db"><h4>Nghỉ nhiều: <b>${n.length}</b> em</h4><p class="pg">Vắng từ 2 buổi trong tháng, tính đến buổi này.</p>${n.length ? `<ul>${n.slice(0, it).map(li).join('')}</ul>` : ''}${n.length > it ? `<details><summary>Xem thêm ${n.length - it} em</summary><ul>${n.slice(it).map(li).join('')}</ul></details>` : ''}</div>` : '')
+    + (tam.length ? `<div class="db"><h4>Tạm nghỉ: ${tam.length} em</h4><p class="pg">Không tính vào các số của buổi này.</p><ul>${tam.map(i => `<li><span>${esc(hs[i].ten)}</span>${ghiCua(hs[i]) ? `<p>${ghiCua(hs[i])}</p>` : ''}</li>`).join('')}</ul></div>` : '');
+}
 function veNgay(ng, xs) {
   $('tNgay').textContent = ng ? ngayDai(ng) : (dl.some(d => !d) && loi.length < dl.length ? 'Đang đọc sổ' : 'Chưa có buổi học nào trong tháng');
   tinCho = xs; $('bNgay').hidden = !xs.some(x => coSo(x.b));
@@ -249,6 +261,7 @@ function veNgay(ng, xs) {
     if (!coSo(b)) return `<article class="the" id="the${ix}">${nt}<p class="trong">${b.dd === 'nghi' ? 'Lớp nghỉ buổi này.' : b.ngay === ch.homNay ? 'Buổi học hôm nay, sổ chưa có số liệu.' : 'Trợ giảng chưa nhập sổ buổi này.'}</p></article>`;
     return `<article class="the" id="the${ix}">${nt}<div class="vg">${vong('Đi học', b.dd, b.siSo - b.vang.length, b.siSo, 'dd')}${vong('Vở ghi', b.vo, b.mauVo - b.thieuVo.length, b.mauVo, 'vo')}${vong('BTVN', b.bt, b.mauBt - b.thieuBt.length, b.mauBt, 'bt')}</div>
       <ul class="gn">${gn.map(g => `<li><i style="background:var(--${g[0]})"></i><div>${g[2]}</div></li>`).join('')}</ul>
+      ${dacBiet(x)}
       <div class="tn">${co.map(([k, t]) => `<button data-id="${esc(id)}" data-k="${k}" aria-pressed="${mo[id] === k}">${t} ${b[k].length}</button>`).join('')}</div>
       ${mo[id] ? dsTen(x, mo[id]) : ''}
       <button class="nut phu" data-tin="${xs.indexOf(x)}">Soạn tin buổi này</button></article>`; }).join('');
@@ -264,9 +277,10 @@ function veLop() {
   const hs = x.m.hs.map((h, i) => ({ h, i, z: h.nVang + h.nVo + h.nBt })).sort((a, b) => b.z - a.z || a.i - b.i);
   const o = (h, b, i) => { const k = b.stt - 1, d = h.dd[k];
     if (b.dd === 'co' && (d === '/' || k < h.vao) || b.dd === 'nghi') return '';
+    if ((b.tam || []).includes(i)) return '<span class="pg">Tạm nghỉ</span>';
     const e = (c, co, ten, tinh) => `<i class="${tinh ? co ? c : 't' : ''}" title="${ten}">${tinh && !co ? '×' : ''}</i>`;
     return `<span class="o">${(b.dd === 'co' && d === 'p' ? '<i class="p" title="Vắng có phép">P</i>' : b.dd === 'co' && b.trong.includes(i) ? '<i class="q" title="Chưa nhập điểm danh">?</i>' : e('d', !b.vang.includes(i), 'Đi học', b.dd === 'co'))}${e('v', !b.thieuVo.includes(i), 'Vở ghi', b.vo === 'co' && d !== 'm' && h.vo[k] !== '/')}${e('b', !b.thieuBt.includes(i), 'BTVN', b.bt === 'co' && d !== 'm' && h.bt[k] !== '/')}</span>`; };
-  $('oLop').innerHTML = `<div class="the don gop"><div class="scroll"><table><thead><tr><th>Buổi<th class="so">Sĩ số<th class="so">Vắng<th class="so">Muộn<th class="so">Vắng từ 2 buổi<th class="so">Thiếu vở<th class="so">Thiếu BTVN</tr></thead><tbody>${bs.map(b =>
+  $('oLop').innerHTML = `<div class="the don gop"><div class="scroll"><table><thead><tr><th>Buổi<th class="so">Sĩ số<th class="so">Vắng<th class="so">Muộn<th class="so">Nghỉ nhiều<th class="so">Thiếu vở<th class="so">Thiếu BTVN</tr></thead><tbody>${bs.map(b =>
     `<tr><td>${T2[D(b.ngay).getDay()]} ${ngan(b.ngay)}</td>${b.dd === 'co' ? `<td class="so">${b.siSo}<td class="so">${b.vang.length}<td class="so">${b.muon.length}<td class="so">${b.vangNhieu}` : `<td class="so" colspan="4">${b.dd === 'nghi' ? 'Lớp nghỉ' : 'Chưa nhập điểm danh'}`}<td class="so">${tl(b.vo, b.thieuVo.length, b.mauVo)}<td class="so">${tl(b.bt, b.thieuBt.length, b.mauBt)}</tr>`).join('')}</tbody></table></div></div>
     <div class="the don"><h3>Từng học sinh, em thiếu nhiều xếp trên</h3><p class="giai"><span><span class="o"><i class="d"></i></span>Đi học</span><span><span class="o"><i class="v"></i></span>Có vở ghi</span><span><span class="o"><i class="b"></i></span>Có BTVN</span><span><span class="o"><i class="t">×</i></span>Vắng không phép, hoặc thiếu</span><span><span class="o"><i class="p">P</i></span>Vắng có phép</span><span><span class="o"><i class="q">?</i></span>Ô điểm danh trống, đang tính là vắng</span><span><span class="o"><i></i></span>Không tính hoặc chưa nhập</span></p>
     <div class="scroll"><table class="hs"><thead><tr><th class="ten">Học sinh${bs.map(b => `<th class="so">${ngan(b.ngay)}<br><span class="nh"><span>ĐD</span><span>Vở</span><span>BT</span></span>`).join('')}</tr></thead><tbody>${hs.map(({ h, i }) => `<tr><td class="ten">${esc(h.ten)}</td>${bs.map(b => `<td class="so">${o(h, b, i)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
@@ -278,7 +292,7 @@ function veChuy() {
   const ds = mon().filter(o => o.m.hs).map(o => ({ o, hs: o.m.hs.filter(du).sort((a, b) => (khoa ? b[khoa] - a[khoa] : 0) || (b.nVang + b.nVo + b.nBt) - (a.nVang + a.nVo + a.nBt)) })).filter(x => x.hs.length);
   $('tChuy').textContent = 'Học sinh cần chú ý trong tháng'; $('sChuy').value = S.chuy;
   const c = (n, k) => k ? `<td class="so"><span class="${n > 1 ? 'hai' : ''}">${n}</span><span class="pg">/${k}</span></td>` : '<td class="so">-</td>';
-  $('oChuy').innerHTML = ds.length ? '<p class="gc">2/4 nghĩa là 2 buổi trên 4 buổi đã có số liệu. Số buổi của ba cột có thể khác nhau, vì có buổi sổ chưa nhập hoặc không giao bài.</p><div class="luoi cy">' + ds.map(({ o, hs }) => `<article class="the">${dauThe(o.m.mon, esc(o.l.ten) + ' ' + M(o.m.mon), `${hs.length} em, ${esc(o.m.gv)}`)}<table><thead><tr><th>Học sinh<th class="so">Vắng<th class="so">Thiếu vở<th class="so">Thiếu BTVN</tr></thead><tbody>${hs.map(h => `<tr><td>${esc(h.ten)}</td>${c(h.nVang, h.kDd)}${c(h.nVo, h.kVo)}${c(h.nBt, h.kBt)}</tr>`).join('')}</tbody></table></article>`).join('') + '</div>' : `<p class="trong">${dl.some(Boolean) ? 'Không có em nào thuộc nhóm này.' : 'Đang đọc sổ.'}</p>`;
+  $('oChuy').innerHTML = ds.length ? '<p class="gc">2/4 nghĩa là 2 buổi trên 4 buổi đã có số liệu. Số buổi của ba cột có thể khác nhau, vì có buổi sổ chưa nhập hoặc không giao bài.</p><div class="luoi cy">' + ds.map(({ o, hs }) => `<article class="the">${dauThe(o.m.mon, esc(o.l.ten) + ' ' + M(o.m.mon), `${hs.length} em, ${esc(o.m.gv)}`)}<table><thead><tr><th>Học sinh<th class="so">Vắng<th class="so">Thiếu vở<th class="so">Thiếu BTVN</tr></thead><tbody>${hs.map(h => `<tr><td>${esc(h.ten)}${ghiCua(h) ? `<div class="pg">${ghiCua(h)}</div>` : ''}</td>${c(h.nVang, h.kDd)}${c(h.nVo, h.kVo)}${c(h.nBt, h.kBt)}</tr>`).join('')}</tbody></table></article>`).join('') + '</div>' : `<p class="trong">${dl.some(Boolean) ? 'Không có em nào thuộc nhóm này.' : 'Đang đọc sổ.'}</p>`;
 }
 function veSo() {
   const ds = mon().map(o => { const y = o.m.loi ? [o.m.loi] : o.m.luuY, g = {}, khac = [];
@@ -300,6 +314,9 @@ function soan(xs) {
     nop('Vở ghi', b.vo, b.thieuVo, b.mauVo); nop('BTVN', b.bt, b.thieuBt, b.mauBt);
     const ca = b.thieuVo.filter(i => b.thieuBt.includes(i));
     l('Thiếu cả vở và BTVN', ca); l(b.bt === 'co' ? 'Chỉ thiếu vở' : 'Thiếu vở', b.thieuVo.filter(i => !ca.includes(i))); l(b.vo === 'co' ? 'Chỉ thiếu BTVN' : 'Thiếu BTVN', b.thieuBt.filter(i => !ca.includes(i)));
+    const nn = b.nhieu || [], tam = b.tam || [];
+    if (b.dd === 'co' && nn.length) r.push(`- Nghỉ nhiều (từ 2 buổi trong tháng): ${nn.length}` + (ten ? ' (' + nn.map(z => `${hs[z[0]].ten} ${z[1]}/${z[2]}`).join(', ') + ')' : ''));
+    if (tam.length) r.push(`- Tạm nghỉ, không tính vào sĩ số: ${tam.length}` + (ten ? ' (' + tam.map(i => hs[i].ten).join(', ') + ')' : ''));
     if (b.thu.length) r.push(`- Chưa có mã (mới, học thử, chuyển lớp; tính riêng): ${b.thu.length}` + (ten ? ' (' + b.thu.join(', ') + ')' : '')); });
   return r.join('\n');
 }
