@@ -180,7 +180,7 @@ function tai(moi) {
     $('luc').textContent = xong < ch.lop.length ? `Đang đọc sổ điểm danh: ${xong}/${ch.lop.length} lớp` : (MAU ? 'Bản xem trước, số liệu lấy từ sổ lúc ' : 'Số liệu lấy từ sổ lúc ') + (g[0] || '') + (loi.length ? '. Chưa đọc được: ' + loi.join(', ') : ''); };
   ghi(); ve();
   if (!ch.lop.length) { $('luc').textContent = 'Tài khoản này chưa được gán lớp nào. Bạn báo thầy Duy Nam.'; $('bMoi').disabled = false; }
-  ch.lop.forEach((l, i) => goi('lop', { lop: l, nam: t.nam, thang: t.thang, moi }).then(d => { if (n === luot) dl[i] = d; }, e => { if (n !== luot) return; if (e.ma === 'DANG_NHAP' || e.ma === 'KHONG_QUYEN') raCua(e); else loi.push(l); }).then(() => {
+  ch.lop.forEach((l, i) => goi('lop', { lop: l, nam: t.nam, thang: t.thang, moi }).then(d => { if (n !== luot) return; d.mon.forEach(m => (m.buoi || []).forEach(b => { b.thu = b.thu || []; })); dl[i] = d; }, e => { if (n !== luot) return; if (e.ma === 'DANG_NHAP' || e.ma === 'KHONG_QUYEN') raCua(e); else loi.push(l); }).then(() => {
     if (n !== luot) return; xong++; ghi(); if (xong === ch.lop.length) { $('bMoi').disabled = false; } ve(); }));
 }
 
@@ -199,7 +199,7 @@ function ve() {
   veNgay(ng, bs.filter(x => x.b.ngay === ng)); veLop(); veChuy(); veSo();
 }
 
-const LOAI = [['vang', 'Vắng'], ['muon', 'Muộn'], ['thieuVo', 'Thiếu vở'], ['thieuBt', 'Thiếu BTVN'], ['moi', 'Mới vào']];
+const LOAI = [['vang', 'Vắng'], ['muon', 'Muộn'], ['thieuVo', 'Thiếu vở'], ['thieuBt', 'Thiếu BTVN'], ['moi', 'Buổi đầu'], ['thu', 'Chưa có mã']];
 function thanh(nhan, tt, co, mau, mauSac, thieu) {
   const chu = { chua: 'Chưa nhập', nghi: nhan === 'Đi học' ? 'Lớp nghỉ' : 'Không giao' }[tt];
   return chu ? `<div><span>${nhan}</span><span class="tr"></span><span class="pg">${chu}</span></div>` :
@@ -207,6 +207,7 @@ function thanh(nhan, tt, co, mau, mauSac, thieu) {
 }
 function dsTen(x, k) {
   const hs = x.m.hs, b = x.b;
+  if (k === 'thu') return `<p class="pg">Có thể là học sinh mới, học thử hoặc chuyển lớp. Không tính vào các số ở trên.</p><ul class="ds">${b.thu.map(t => `<li><div>${esc(t)}</div></li>`).join('')}</ul>`;
   return b[k].length ? `<ul class="ds">${b[k].map(i => { const s = hs[i].dd[b.stt - 1]; return `<li><span>${esc(hs[i].ma)}</span><div>${esc(hs[i].ten)}${k === 'vang' && s === 'p' ? ' <em>có phép</em>' : k === 'vang' && s !== 'v' ? ' <em>ô trống</em>' : ''}</div></li>`; }).join('')}</ul>` : '<p class="pg">Không có em nào.</p>';
 }
 function veNgay(ng, xs) {
@@ -264,7 +265,8 @@ function soan(xs) {
     r.push('', `${x.l.ten} | ${x.m.mon}`);
     if (b.dd === 'co') { r.push(`- Đi học: ${b.siSo - b.vang.length}/${b.siSo}, vắng ${b.vang.length}, muộn ${b.muon.length}`); l('Vắng', 'vang'); l('Muộn', 'muon'); } else r.push('- Điểm danh: chưa nhập');
     if (b.vo === 'co') { r.push(`- Vở ghi: nộp ${b.mauVo - b.thieuVo.length}/${b.mauVo} (${pt(b.mauVo - b.thieuVo.length, b.mauVo)}%), thiếu ${b.thieuVo.length}`); l('Thiếu', 'thieuVo'); } else r.push('- Vở ghi: ' + (b.vo === 'nghi' ? 'không giao' : 'chưa nhập'));
-    if (b.bt === 'co') { r.push(`- BTVN: nộp ${b.mauBt - b.thieuBt.length}/${b.mauBt} (${pt(b.mauBt - b.thieuBt.length, b.mauBt)}%), thiếu ${b.thieuBt.length}`); l('Thiếu', 'thieuBt'); } else r.push('- BTVN: ' + (b.bt === 'nghi' ? 'không giao' : 'chưa nhập')); });
+    if (b.bt === 'co') { r.push(`- BTVN: nộp ${b.mauBt - b.thieuBt.length}/${b.mauBt} (${pt(b.mauBt - b.thieuBt.length, b.mauBt)}%), thiếu ${b.thieuBt.length}`); l('Thiếu', 'thieuBt'); } else r.push('- BTVN: ' + (b.bt === 'nghi' ? 'không giao' : 'chưa nhập'));
+    if (b.thu.length) r.push(`- Chưa có mã (mới, học thử, chuyển lớp; tính riêng): ${b.thu.length}` + (ten ? ' (' + b.thu.join(', ') + ')' : '')); });
   return r.join('\n');
 }
 let dang = []; const moTin = xs => { dang = xs; $('tin').value = soan(xs); $('bChep').textContent = 'Sao chép'; $('hop').showModal(); $('tin').scrollTop = 0; $('bChep').focus({ preventScroll: true }); };
