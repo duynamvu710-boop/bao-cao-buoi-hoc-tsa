@@ -72,15 +72,17 @@ h1,h2,h3,p{margin:0}h2{font-size:clamp(22px,3vw,30px);line-height:1.15;font-weig
 .cot .b i{width:13px;height:100%;border-radius:4px;background:#ffffff3d;display:flex;align-items:end;overflow:hidden}
 .cot .b i::after{content:"";width:100%;height:var(--h);background:#fff}.cot .b i.k::after{background:var(--sun)}
 .cot .n{font-weight:800;font-size:20px;line-height:1}.cot small{font-size:13px}
-.nguoi{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.nguoi button,.nguoi select{background:none;border:0;color:#fff;text-decoration:underline;min-height:44px;padding:0;font-size:14px;max-width:100%}.nguoi select option{color:#14204a;background:#fff}
+.nguoi{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.nguoi button,.nguoi select{background:none;border:0;color:#fff;text-decoration:underline;min-height:44px;padding:0;font-size:14px;max-width:100%}.nguoi select option{color:#14204a;background:#fff}#sThu{border:1.5px solid #ffffff70;border-radius:10px;padding:0 10px;min-height:36px;text-decoration:none;width:230px}
 .chu{font-size:14px;padding-top:4px}
-@media(max-width:600px){.dai{padding-top:10px}.dau{gap:8px 12px}.dau>svg{width:62px;height:21px}.dau h1{flex:1;font-size:20px}#bToi{width:44px;padding:0;justify-content:center;height:40px}.loc{margin-top:8px}.loc{width:100%;flex-wrap:nowrap}.loc select{flex:1 1 0;padding:0 8px;font-size:16px}.loc button{flex:none;width:44px;padding:0;font-size:22px}.dai1{display:none}.ngan1{display:inline}.nguoi{gap:0 12px}.nguoi button{min-height:36px}.cot{margin:4px -8px 0;padding:6px 6px 0}.cot button{flex-basis:54px;padding:6px 2px 9px;gap:4px}.cot .b{height:38px}.cot .b i{width:10px}.cot .n{font-size:18px}}
+.nhu{background:var(--sun);color:#14204a;font-weight:600}.nhu .w{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;padding-block:8px}.nhu button{min-height:40px;border:0;border-radius:10px;background:#14204a;color:#fff;font-weight:600;padding:6px 14px}
+@media(max-width:600px){.dai{padding-top:10px}#sThu{width:215px;max-width:100%;padding:0 6px;font-size:16px}.dau{gap:8px 12px}.dau>svg{width:62px;height:21px}.dau h1{flex:1;font-size:20px}#bToi{width:44px;padding:0;justify-content:center;height:40px}.loc{margin-top:8px}.loc{width:100%;flex-wrap:nowrap}.loc select{flex:1 1 0;padding:0 8px;font-size:16px}.loc button{flex:none;width:44px;padding:0;font-size:22px}.dai1{display:none}.ngan1{display:inline}.nguoi{gap:0 12px}.nguoi button{min-height:36px}.cot{margin:4px -8px 0;padding:6px 6px 0}.cot button{flex-basis:54px;padding:6px 2px 9px;gap:4px}.cot .b{height:38px}.cot .b i{width:10px}.cot .n{font-size:18px}}
 </style>
+<div class="nhu" id="nhu" hidden><div class="w"><span id="tNhu" role="status"></span><button id="bVe">Về tài khoản của tôi</button></div></div>
 <header class="dai luoiO"><div class="w">
   <svg class="hinh" viewBox="0 0 380 176" aria-hidden="true"><use href="#canh"/></svg>
   <div class="dau"><svg viewBox="0 0 330 112" role="img" aria-label="TSA"><use href="#logo"/></svg><h1>Báo cáo buổi học</h1><button id="bToi" aria-label="Chuyển nền tối"><svg aria-hidden="true"><use href="#i-trang"/></svg><span class="dai1">Nền tối</span></button></div>
     <div class="loc"><select id="sThang" aria-label="Tháng"></select><select id="sGv" aria-label="Giáo viên"></select><button id="bMoi" aria-label="Cập nhật số liệu"><span class="dai1">Cập nhật số liệu</span><span class="ngan1" aria-hidden="true">↻</span></button></div>
-  <p class="chu nguoi"><span id="ai"></span><span id="luc" role="status"></span><button id="bRa">Đăng xuất</button><button id="bGiai" aria-expanded="false" aria-controls="giaiCot">Cách đọc biểu đồ</button><select id="sThu" aria-label="Xem thử với tài khoản" hidden></select></p>
+  <p class="chu nguoi"><span id="ai"></span><span id="luc" role="status"></span><button id="bRa">Đăng xuất</button><button id="bGiai" aria-expanded="false" aria-controls="giaiCot">Cách đọc biểu đồ</button><select id="sThu" aria-label="Xem giao diện của người khác" hidden></select></p>
   <p class="chu" id="giaiCot" hidden>Mỗi cột là một buổi học, cao theo tỉ lệ đi học. Cột vàng là buổi dưới 80% đi học, cột rỗng là chưa nhập điểm danh. Bấm vào ngày để xem. Ở bảng bên dưới, số đỏ là đi học dưới 80%, hoặc thiếu vở, thiếu BTVN trên 20%.</p>
   <div class="cot scroll" id="cot"></div>
 </div></header>
@@ -155,9 +157,11 @@ const D = s => { const a = s.split('-').map(Number); return new Date(a[0], a[1] 
 const ngayDai = s => THU[D(s).getDay()] + ', ' + ngan(s) + '/' + s.slice(0, 4), ngan = s => s.slice(8) + '/' + s.slice(5, 7);
 const pt = (a, b) => b ? Math.round(a / b * 100) : 0;
 const veCu = v => { try { if (v === undefined) return sessionStorage.getItem('tsa-ve') || ''; v ? sessionStorage.setItem('tsa-ve', v) : sessionStorage.removeItem('tsa-ve'); } catch (e) { return ''; } };
+let nhu = '', luotVao = 0;   // nhu: Gmail của người mà Quản trị đang xem thử giao diện
 let ve0 = veCu(), ch = null, dl = [], loi = [], luot = 0, S = { t: 'ngay', ngay: '', gv: nho('gv') || '', lop: nho('lop') || '', chuy: 'vang' }, mo = {}, tinCho = [];
 
 async function goi(viec, q) {
+  if (nhu) q = { ...q, nhu };
   if (MAU) return MAU.goi(viec, q);
   const r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ viec, ve: ve0, ...q }) })).json();
   if (r.ok) return r.kq;
@@ -173,18 +177,23 @@ const coSo = b => b.dd === 'co' || b.vo === 'co' || b.bt === 'co';
 function batDau() {
   if (!MAU && !ve0) return hienCua('');
   $('loiMa').textContent = 'Đang kiểm tra quyền xem';
-  goi('cauHinh').then(c => { ch = c; $('cua').hidden = true; $('app').hidden = false;
+  const n = ++luotVao;
+  goi('cauHinh').then(c => { if (n !== luotVao) return; ch = c; $('cua').hidden = true; $('app').hidden = false;
     $('ai').textContent = c.nguoi.ten + ' (' + c.nguoi.vaiTro + ')';
-    $('sThang').innerHTML = c.thang.map((t, i) => `<option value="${i}">Tháng ${t.thang}/${t.nam}</option>`).join(''); tai(false);
-  }).catch(e => raCua(e));
+    $('sThang').innerHTML = c.thang.map((t, i) => `<option value="${i}">Tháng ${t.thang}/${t.nam}</option>`).join('');
+    $('sThu').hidden = !c.ds; $('sThu').innerHTML = c.ds ? '<option value="">Xem như người khác</option>' + c.ds.map(x => `<option value="${esc(x.email)}"${x.email === nhu ? ' selected' : ''}>${esc(x.ten)}${x.ten === x.vaiTro ? '' : ' (' + esc(x.vaiTro) + ')'}</option>`).join('') : '';
+    $('nhu').hidden = !nhu; $('tNhu').textContent = nhu ? `Bạn đang xem giao diện của ${c.nguoi.ten}` + (c.nguoi.ten === c.nguoi.vaiTro ? '' : ` (${c.nguoi.vaiTro})`) : ''; tai(false);
+  }).catch(e => { if (n !== luotVao) return; if (e.ma === 'NHU') return xemNhu(''); raCua(e); });
 }
+// Đổi sang giao diện của người khác, hoặc chuỗi rỗng để về tài khoản của mình.
+function xemNhu(email) { nhu = email; S.gv = nhu ? '' : nho('gv') || ''; S.lop = nhu ? '' : nho('lop') || ''; S.t = 'ngay'; luot++; dl = []; loi = []; ve(); $('luc').textContent = 'Đang chuyển tài khoản'; batDau(); scrollTo(0, 0); }
 function raCua(e) {
   const cu = ve0; ve0 = ''; veCu('');
   hienCua(e.ma === 'KHONG_QUYEN' ? `Gmail ${e.email} chưa được cấp quyền xem. Bạn báo thầy Duy Nam, hoặc chọn Gmail khác.` : e.ma === 'DANG_NHAP' ? (cu ? 'Phiên đăng nhập đã hết hạn, bạn đăng nhập lại nhé.' : '') : 'Chưa kết nối được. Bạn thử lại sau ít phút.');
 }
 let daCo = false;
 function hienCua(s) {
-  $('app').hidden = true; $('cua').hidden = false; dl = []; luot++;
+  $('app').hidden = true; $('cua').hidden = false; dl = []; luot++; luotVao++; nhu = '';
   if (/Zalo|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent)) return $('loiMa').textContent = 'Google không cho đăng nhập trong Zalo hoặc Facebook. Bạn bấm dấu ba chấm, chọn mở bằng Chrome hoặc Safari.';
   $('loiMa').textContent = s;
   const nut = () => { const g = google.accounts.id;
@@ -324,10 +333,11 @@ function soan(xs) {
 let dang = []; const moTin = xs => { dang = xs; $('tin').value = soan(xs); $('bChep').textContent = 'Sao chép'; $('hop').showModal(); $('tin').scrollTop = 0; $('bChep').focus({ preventScroll: true }); };
 
 $('bRa').onclick = () => { ve0 = ''; veCu(''); if (window.google?.accounts) google.accounts.id.disableAutoSelect(); hienCua('Đã đăng xuất.'); };
-if (MAU) { $('bRa').hidden = true; $('sThu').hidden = false; $('sThu').innerHTML = MAU.ds.map((x, i) => `<option value="${i}">Xem thử: ${esc(x.ten)}</option>`).join(''); $('sThu').onchange = e => { MAU.i = +e.target.value; S.gv = S.lop = ''; batDau(); }; }
+if (MAU) $('bRa').hidden = true;
+$('sThu').onchange = e => xemNhu(e.target.value); $('bVe').onclick = () => xemNhu('');
 $('sThang').onchange = () => tai(false); $('bMoi').onclick = () => tai(true);
-$('sGv').onchange = e => { S.gv = e.target.value; nho('gv', S.gv); ve(); };
-$('sLop').onchange = e => { S.lop = e.target.value; nho('lop', S.lop); veLop(); };
+$('sGv').onchange = e => { S.gv = e.target.value; if (!nhu) nho('gv', S.gv); ve(); };
+$('sLop').onchange = e => { S.lop = e.target.value; if (!nhu) nho('lop', S.lop); veLop(); };
 $('sChuy').onchange = e => { S.chuy = e.target.value; veChuy(); };
 $('menu').onclick = e => { const t = e.target.closest('button')?.dataset.t; if (t) { S.t = t; ve(); } };
 $('cot').onclick = e => { const b = e.target.closest('button'); if (b) { S.ngay = b.dataset.d; S.t = 'ngay'; ve(); } };
